@@ -698,3 +698,18 @@ $dFocus: #22d3ee;
 .footer-text a {
   color: #4338ca;
 }
+
+/* Open source card */
+.tile-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: $accent;
+  color: #fff;
+  font-size: 1.5rem;
+}
+.card-link {
+  display: inline-block;
+  margin-top: 16px;
+}

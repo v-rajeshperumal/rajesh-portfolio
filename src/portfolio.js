@@ -44,21 +44,14 @@ const productionWork = {
       problem:
         "Buying software in AWS Marketplace meant finding, configuring and purchasing the right offer step by step.",
       built: [
-        "MCP server on Amazon Bedrock AgentCore with tools to describe offers, purchase, fetch agreements and summarize EULAs",
-        "FastAPI agent service around the LLM, and the React front end buyers talk to",
+        "MCP server on Amazon Bedrock AgentCore that lets AI assistants discover, configure and purchase offers",
+        "FastAPI agent service around the LLM, with deterministic, state-driven purchase triggers",
         "Cross-account authorization (FAS, KMS, STS AssumeRole); the buyer approves every purchase with a click"
       ],
       results: [
         "Took it from prototype to production; it now powers the AWS Marketplace Procurement agent"
       ],
-      stack: [
-        "MCP",
-        "Bedrock AgentCore",
-        "FastAPI",
-        "React",
-        "TypeScript",
-        "IAM/KMS/STS"
-      ]
+      stack: ["MCP", "Bedrock AgentCore", "FastAPI", "Python", "IAM/KMS/STS"]
     },
     {
       name: "EULA Agent",
@@ -66,13 +59,14 @@ const productionWork = {
       problem:
         "Buyers had to read long license agreements to answer specific questions about their terms.",
       built: [
-        "Citation-grounded RAG: OpenSearch hybrid search (BM25 + k-NN, Titan embeddings) fused with a legal-ontology knowledge graph on Amazon Neptune",
-        "Parallel 7-stage ingestion on Step Functions, where Strands agents (ReAct) extract and validate clauses",
+        "Citation-grounded RAG: OpenSearch hybrid search (BM25 + k-NN, Titan embeddings) and a legal-ontology knowledge graph on Amazon Neptune, merged with Reciprocal Rank Fusion",
+        "7-stage ingestion on Step Functions, EventBridge and Lambda: LLM extraction, validation, embeddings and graph loading, with PySpark for scheduled re-indexing",
+        "Evals against a golden dataset to measure the quality impact of prompt and model changes",
         "A parallel graph retrieval layer on Neo4j and Stardog, running in production"
       ],
       results: [
         "Answers cite the exact clause, so buyers can check them",
-        "Lightweight routing sends only clause extraction to Claude Sonnet: up to 40% faster end-to-end inference and lower time-to-first-token",
+        "Lightweight routing sends only clause extraction to Claude Sonnet: up to 40% faster end-to-end inference",
         "The Neo4j and Stardog graph retrieval layer cut context overhead by 35%"
       ],
       stack: [
@@ -80,8 +74,9 @@ const productionWork = {
         "OpenSearch",
         "Amazon Neptune",
         "SPARQL",
-        "Strands Agents",
+        "Golden-dataset evals",
         "Step Functions",
+        "PySpark",
         "Claude Sonnet",
         "Neo4j",
         "Stardog"
@@ -93,27 +88,57 @@ const productionWork = {
       problem: "Marketplace buyers went through two separate purchase flows.",
       built: [
         "One unified, session-based purchase flow in React, TypeScript and XState",
-        "The purchase experience the agents hand off to"
+        "Dualstack (IPv4/IPv6) migration of the procurement React widgets, ahead of the AWS Console IPv6 launch"
       ],
       results: [
-        "Shipped to every Marketplace customer as one unified purchase workflow"
+        "Shipped to every Marketplace customer as one unified purchase workflow",
+        "Widget migration delivered in two weeks and rolled out in stages with zero downtime"
       ],
-      stack: ["React", "TypeScript", "XState", "AWS CDK"]
+      stack: ["React", "TypeScript", "XState", "AWS CDK", "IPv6"]
     },
     {
-      name: "Procurement APIs & IPv6 Dualstack",
+      name: "Procurement APIs & Events",
       image: require("./assets/images/procurementApis.png"),
       problem:
-        "The procurement page needed reliable server-side APIs, and every procurement service had to support IPv6 before the AWS Console IPv6 launch without disrupting IPv4 customers.",
+        "The procurement page needed server-side APIs, and work that runs after a purchase completes.",
       built: [
         "Server-side RESTful APIs for the AWS Marketplace procurement page in Java with Spring Boot",
-        "Dualstack (IPv4/IPv6) migration across CDK packages, test frameworks and browser configurations",
-        "An asynchronous post-purchase step in Go on Lambda (chosen for cold-start performance), with a UI status component and completion emails to buyers"
+        "An asynchronous post-purchase step in Go on Lambda (chosen for cold-start performance), triggered by the purchase event",
+        "Go tooling for multi-region AWS CDK deployments"
       ],
       results: [
-        "IPv6 migration delivered in two weeks, rolled out in stages to all Marketplace customers with zero downtime and no impact on IPv4 customers"
+        "Buyers see the status in the UI and get an email when their purchase completes"
       ],
-      stack: ["Java", "Spring Boot", "Go", "AWS Lambda", "AWS CDK", "IPv6"]
+      stack: ["Java", "Spring Boot", "Go", "AWS Lambda", "AWS CDK"]
+    }
+  ]
+};
+
+// Open source
+const openSourceWork = {
+  title: "Open source",
+  subtitle: "Agent code you can read and run",
+  projects: [
+    {
+      name: "SpecGuard",
+      icon: "fas fa-code-branch",
+      problem:
+        "AI code reviewers can point at the wrong line or report problems that aren't there.",
+      built: [
+        "An agentic pull-request reviewer in Python with the Strands Agents SDK that checks diffs against a repo's own Markdown specs",
+        "An evidence gate: a finding is posted inline only if its quotes match the diff and the spec word for word",
+        "A second agent that challenges serious findings, and secret redaction before any text reaches a model"
+      ],
+      resultLabel: "Status",
+      results: [
+        "Tests run in CI, with a 35-case golden dataset for evals; live model benchmarks are still to come",
+        "Developed with AI coding assistance"
+      ],
+      stack: ["Python", "Strands Agents", "Evals", "GitHub Actions"],
+      link: {
+        text: "View SpecGuard on GitHub",
+        url: "https://github.com/v-rajeshperumal/agentic-code-reviewer"
+      }
     }
   ]
 };
@@ -135,7 +160,7 @@ const principles = {
     },
     {
       title: "Answers you can verify",
-      text: "Every response points back to its source, and retrieval is designed so exceptions and cross-references aren't missed.",
+      text: "Every response points back to its source, and prompt and model changes are measured against a golden dataset.",
       image: require("./assets/images/patternGrounded.png")
     },
     {
@@ -165,7 +190,7 @@ const experience = {
       company: "Amazon (AWS)",
       badge: require("./assets/images/awsBadge.png"),
       date: "Jun 2022 – Present",
-      desc: "Build agentic AI and the purchase experience for AWS Marketplace: the MCP server behind the AWS Marketplace Procurement agent, the citation-grounded EULA Agent, the unified Composable Procurement flow (React, TypeScript, XState) and the procurement page's RESTful APIs in Java with Spring Boot. Moved procurement services and UI widgets to IPv4/IPv6 dualstack in two weeks, rolled out in stages to all Marketplace customers with zero downtime. Wrote the design documents for Composable Procurement, the IPv6 migration and the EULA Agent, deliver features through spec-driven development with AI sub-agents, and take part in the team's on-call rotation.",
+      desc: "Build agentic AI and the purchase experience for AWS Marketplace: the MCP server behind the AWS Marketplace Procurement agent, the citation-grounded EULA Agent, the unified Composable Procurement flow (React, TypeScript, XState) and the procurement page's RESTful APIs in Java with Spring Boot. Moved the procurement React widgets to IPv4/IPv6 dualstack in two weeks, rolled out in stages to all Marketplace customers with zero downtime. Set the team's ESLint configuration and spec-driven rules for its AI coding assistant, and mentored junior engineers on React patterns and testing. Wrote the design documents for Composable Procurement, the IPv6 migration and the EULA Agent, deliver features through spec-driven development with AI sub-agents, and take part in the team's on-call rotation.",
       linkToWork: true
     },
     {
@@ -173,14 +198,14 @@ const experience = {
       company: "The Home Depot",
       badge: require("./assets/images/homeDepotBadge.png"),
       date: "Aug 2021 – Jun 2022",
-      desc: "Led a platform modernization initiative, setting CI/CD pipeline standards and building reusable HTTP client libraries adopted across engineering teams, while developing distributed services in Java and C# for retail and e-commerce operations."
+      desc: "Led a platform modernization initiative, setting CI/CD pipeline standards and building reusable HTTP client libraries adopted across engineering teams, while developing distributed services in Java and C# for retail and e-commerce operations. Worked with Elasticsearch as part of the infrastructure modernization."
     },
     {
       role: "Principal Software Engineer",
       company: "Dell Technologies",
       badge: require("./assets/images/dellBadge.png"),
       date: "Jun 2016 – Aug 2021",
-      desc: "Led the migration of monolithic applications to cloud-native microservices on Pivotal Cloud Foundry, and built full-stack e-commerce modules with ASP.NET Core and Angular backed by PostgreSQL and SQL Server, including configurable-product pages and a re-engineered product catalog. Worked with Kubernetes for containerized services."
+      desc: "Led the migration of monolithic applications to cloud-native microservices on Pivotal Cloud Foundry, and built full-stack e-commerce modules with ASP.NET Core and Angular backed by PostgreSQL and SQL Server, including configurable-product pages and a re-engineered product catalog. Used Kafka to stream product-detail change events to Dell.com and the Dell sales application, and worked with Kubernetes for containerized services."
     },
     {
       role: "Senior .NET Developer",
@@ -236,6 +261,7 @@ const skillGroups = {
         "Strands Agents SDK",
         "Multi-agent orchestration",
         "Human-in-the-loop",
+        "Agent evals (golden datasets)",
         "Model routing",
         "LLM-based intent routing"
       ]
@@ -246,6 +272,8 @@ const skillGroups = {
         "RAG",
         "OpenSearch hybrid search (BM25 + k-NN)",
         "Titan embeddings",
+        "Reciprocal Rank Fusion",
+        "Elasticsearch",
         "Amazon Neptune",
         "SPARQL",
         "Knowledge graphs"
@@ -276,7 +304,14 @@ const skillGroups = {
     },
     {
       name: "Data",
-      skills: ["PostgreSQL", "SQL Server", "MongoDB", "DynamoDB"]
+      skills: [
+        "PostgreSQL",
+        "SQL Server",
+        "MongoDB",
+        "DynamoDB",
+        "Kafka",
+        "PySpark"
+      ]
     },
     {
       name: "Front end & delivery",
@@ -284,7 +319,7 @@ const skillGroups = {
         "React",
         "TypeScript",
         "XState",
-        "CI/CD security gates (SAST/DAST)",
+        "CI/CD security scanning",
         "CloudWatch",
         "Spec-driven development",
         "Angular",
@@ -332,6 +367,7 @@ export {
   hero,
   socialMediaLinks,
   productionWork,
+  openSourceWork,
   principles,
   experience,
   whatIBuild,

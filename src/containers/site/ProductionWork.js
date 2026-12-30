@@ -1,16 +1,16 @@
 import React from "react";
 import {Fade} from "react-reveal";
-import {productionWork} from "../../portfolio";
+import {productionWork, openSourceWork} from "../../portfolio";
 
-export default function ProductionWork() {
+function WorkSection({id, content}) {
   return (
-    <section className="site-section" id="work" aria-labelledby="work-title">
-      <h2 id="work-title" className="section-title">
-        {productionWork.title}
+    <section className="site-section" id={id} aria-labelledby={`${id}-title`}>
+      <h2 id={`${id}-title`} className="section-title">
+        {content.title}
       </h2>
-      <p className="section-sub">{productionWork.subtitle}</p>
+      <p className="section-sub">{content.subtitle}</p>
       <div className="work-grid">
-        {productionWork.projects.map((p, i) => (
+        {content.projects.map((p, i) => (
           <Fade
             bottom
             distance="24px"
@@ -20,7 +20,13 @@ export default function ProductionWork() {
           >
             <article className="card work-card">
               <div className="card-head">
-                <img src={p.image} alt="" className="tile-56" />
+                {p.image ? (
+                  <img src={p.image} alt="" className="tile-56" />
+                ) : (
+                  <span className="tile-56 tile-icon" aria-hidden="true">
+                    <i className={p.icon}></i>
+                  </span>
+                )}
                 <h3>{p.name}</h3>
               </div>
               <h4 className="card-label">Problem</h4>
@@ -31,7 +37,7 @@ export default function ProductionWork() {
                   <li key={b}>{b}</li>
                 ))}
               </ul>
-              <h4 className="card-label">Result</h4>
+              <h4 className="card-label">{p.resultLabel || "Result"}</h4>
               <ul className="results">
                 {p.results.map(r => (
                   <li key={r}>
@@ -45,10 +51,28 @@ export default function ProductionWork() {
                   <li key={s}>{s}</li>
                 ))}
               </ul>
+              {p.link && (
+                <a
+                  className="text-link card-link"
+                  href={p.link.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {p.link.text}
+                </a>
+              )}
             </article>
           </Fade>
         ))}
       </div>
     </section>
   );
+}
+
+export default function ProductionWork() {
+  return <WorkSection id="work" content={productionWork} />;
+}
+
+export function OpenSourceWork() {
+  return <WorkSection id="open-source" content={openSourceWork} />;
 }

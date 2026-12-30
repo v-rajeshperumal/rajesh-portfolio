@@ -3,7 +3,7 @@ import Header from "../components/header/Header";
 import Footer from "../components/footer/Footer";
 import SplashScreen from "./splashScreen/SplashScreen";
 import Hero from "./site/Hero";
-import ProductionWork from "./site/ProductionWork";
+import ProductionWork, {OpenSourceWork} from "./site/ProductionWork";
 import HowIBuild from "./site/HowIBuild";
 import Experience from "./site/Experience";
 import WhatIBuild from "./site/WhatIBuild";
@@ -55,6 +55,7 @@ const Main = () => {
             <main id="main-content">
               <Hero />
               <ProductionWork />
+              <OpenSourceWork />
               <HowIBuild />
               <Experience />
               <WhatIBuild />
